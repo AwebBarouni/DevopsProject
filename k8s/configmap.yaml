@@ -1,0 +1,9 @@
+# Configuration kept outside the image (12-factor app)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: task-api-config
+  namespace: task-api
+data:
+  SERVICE_NAME: task-api
+  LOG_LEVEL: INFO

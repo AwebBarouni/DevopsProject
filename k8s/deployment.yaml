@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-api
+  namespace: task-api
+  labels: { app: task-api }
+spec:
+  replicas: 1                    # 1 because data is in memory (see README "Limitations")
+  selector:
+    matchLabels: { app: task-api }
+  strategy:
+    type: RollingUpdate          # new pod must be Ready before the old one is removed
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels: { app: task-api }
+      annotations:               # lets a Prometheus in the cluster discover and scrape the pod
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: task-api
+          image: task-api:1.0.0  # CI replaces this with the image it just built
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: { name: task-api-config }
+          readinessProbe:        # receive traffic only when ready
+            httpGet: { path: /health, port: 8000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:         # restart the container if it hangs
+            httpGet: { path: /health, port: 8000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }   # gunicorn needs a writable /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

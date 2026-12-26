@@ -1,0 +1,6 @@
+# Apply everything with:  kubectl apply -k k8s/
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
