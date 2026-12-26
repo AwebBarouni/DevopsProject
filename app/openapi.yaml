@@ -1,0 +1,74 @@
+openapi: 3.0.3
+info:
+  title: Task API
+  version: 1.0.0
+  description: Small to-do REST API used for the DevOps project.
+servers:
+  - url: http://localhost:8000
+paths:
+  /health:
+    get:
+      summary: Liveness / readiness check
+      responses:
+        "200": { description: Service is healthy }
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      responses:
+        "200": { description: Metrics in Prometheus text format }
+  /tasks:
+    get:
+      summary: List all tasks
+      responses:
+        "200":
+          description: Array of tasks
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Task" } }
+    post:
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewTask" }
+      responses:
+        "201": { description: Task created }
+        "400": { description: Invalid body }
+  /tasks/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      summary: Get one task
+      responses:
+        "200": { description: The task }
+        "404": { description: Not found }
+    put:
+      summary: Update a task (title and/or done)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewTask" }
+      responses:
+        "200": { description: Updated task }
+        "400": { description: Invalid body }
+        "404": { description: Not found }
+    delete:
+      summary: Delete a task
+      responses:
+        "204": { description: Deleted }
+        "404": { description: Not found }
+components:
+  schemas:
+    NewTask:
+      type: object
+      properties:
+        title: { type: string, maxLength: 200, example: "Write the report" }
+        done: { type: boolean, example: false }
+    Task:
+      allOf:
+        - $ref: "#/components/schemas/NewTask"
+        - type: object
+          properties:
+            id: { type: integer, example: 1 }
