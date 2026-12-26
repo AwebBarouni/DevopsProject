@@ -85,7 +85,7 @@ docker run -d -p 8000:8000 --name task-api task-api:1.0.0
 docker logs -f task-api                 # structured JSON logs
 ```
 
-Or pull the published image: `docker run -p 8000:8000 ghcr.io/awebbarouni/task-api:latest`
+Or pull the published image: `docker run -p 8000:8000 ghcr.io/awebbarouni/devopsproject:latest`
 
 ### Full stack with Docker Compose (API + monitoring)
 
@@ -116,7 +116,7 @@ kubectl -n task-api logs -f deployment/task-api
 ```
 
 To use the Docker Hub image instead:
-`kubectl -n task-api set image deployment/task-api task-api=ghcr.io/awebbarouni/task-api:latest`
+`kubectl -n task-api set image deployment/task-api task-api=ghcr.io/awebbarouni/devopsproject:latest`
 
 Useful demo commands:
 ```bash
@@ -138,7 +138,7 @@ File: `.github/workflows/ci-cd.yml`. Runs on every pull request and every push t
 | `publish` | pushes `latest` + commit-sha tags to **ghcr.io** (and Docker Hub if configured), main only | login/push fails |
 | `deploy` | creates a kind cluster, deploys `k8s/`, smoke tests through the Service | rollout or smoke test fails |
 
-The image is published to **GitHub Container Registry**: `ghcr.io/awebbarouni/task-api` (uses the built-in `GITHUB_TOKEN`, no secret needed).
+The image is published to **GitHub Container Registry**: `ghcr.io/awebbarouni/devopsproject` (uses the built-in `GITHUB_TOKEN`, no secret needed).
 To also publish to **Docker Hub**, add the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`
 (Settings → Secrets and variables → Actions); the pipeline detects them automatically.
 
