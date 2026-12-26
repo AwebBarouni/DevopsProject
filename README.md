@@ -9,7 +9,7 @@ A small **to-do REST API** (Python / Flask, 99 lines) used to practise the full 
                                      2. SAST   (Bandit + pip-audit)
                                      3. build  (Docker image + smoke test)
                                      4. DAST   (OWASP ZAP attacks the running API)
-                                     5. publish(Docker Hub, main branch only)
+                                     5. publish(GitHub Container Registry + Docker Hub, main only)
                                      6. deploy (kind Kubernetes cluster + smoke test)
 
  Running service:  Task API ──/metrics──► Prometheus ──► Grafana dashboard
@@ -85,7 +85,7 @@ docker run -d -p 8000:8000 --name task-api task-api:1.0.0
 docker logs -f task-api                 # structured JSON logs
 ```
 
-Or pull the published image: `docker run -p 8000:8000 <dockerhub-user>/task-api:latest`
+Or pull the published image: `docker run -p 8000:8000 ghcr.io/awebbarouni/task-api:latest`
 
 ### Full stack with Docker Compose (API + monitoring)
 
@@ -116,7 +116,7 @@ kubectl -n task-api logs -f deployment/task-api
 ```
 
 To use the Docker Hub image instead:
-`kubectl -n task-api set image deployment/task-api task-api=<dockerhub-user>/task-api:latest`
+`kubectl -n task-api set image deployment/task-api task-api=ghcr.io/awebbarouni/task-api:latest`
 
 Useful demo commands:
 ```bash
@@ -135,11 +135,12 @@ File: `.github/workflows/ci-cd.yml`. Runs on every pull request and every push t
 | `sast` | Bandit (code) + pip-audit (dependencies) | medium/high issue or known CVE |
 | `build` | `docker build`, runs the container, smoke tests it | container does not answer |
 | `dast` | OWASP ZAP API scan against the running container | report only (download `zap-report` artifact) |
-| `publish` | pushes `latest` + commit-sha tags to Docker Hub (main only) | login/push fails |
+| `publish` | pushes `latest` + commit-sha tags to **ghcr.io** (and Docker Hub if configured), main only | login/push fails |
 | `deploy` | creates a kind cluster, deploys `k8s/`, smoke tests through the Service | rollout or smoke test fails |
 
-**Required repository secrets** (Settings → Secrets and variables → Actions):
-`DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (create the token at hub.docker.com → Account settings → Personal access tokens).
+The image is published to **GitHub Container Registry**: `ghcr.io/awebbarouni/task-api` (uses the built-in `GITHUB_TOKEN`, no secret needed).
+To also publish to **Docker Hub**, add the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`
+(Settings → Secrets and variables → Actions); the pipeline detects them automatically.
 
 Reports (coverage, Bandit, ZAP) are downloadable from each run's **Artifacts** section.
 

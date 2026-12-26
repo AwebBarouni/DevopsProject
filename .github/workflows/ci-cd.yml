@@ -102,27 +102,48 @@ jobs:
           allow_issue_writing: false
           artifact_name: zap-report
 
-  # 5) Publish the image to Docker Hub (only on main, needs repo secrets DOCKERHUB_USERNAME / DOCKERHUB_TOKEN)
+  # 5) Publish the image (only on main):
+  #    - GitHub Container Registry, always (uses the built-in GITHUB_TOKEN, no secret needed)
+  #    - Docker Hub, when the repo secrets DOCKERHUB_USERNAME / DOCKERHUB_TOKEN are set
   publish:
     needs: [build, dast]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     steps:
       - uses: actions/download-artifact@v4
         with: { name: image }
-      - uses: docker/login-action@v3
+      - name: Load image
+        run: docker load -i image.tar
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push to ghcr.io
+        run: |
+          REPO="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/task-api"
+          for tag in "${GITHUB_SHA::7}" latest; do
+            docker tag "$IMAGE" "$REPO:$tag" && docker push "$REPO:$tag"
+          done
+      - name: Log in to Docker Hub
+        if: env.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Tag and push
-        env:
-          REPO: ${{ secrets.DOCKERHUB_USERNAME }}/task-api
+      - name: Push to Docker Hub
+        if: env.DOCKERHUB_USERNAME != ''
         run: |
-          docker load -i image.tar
-          docker tag "$IMAGE" "$REPO:${GITHUB_SHA::7}"
-          docker tag "$IMAGE" "$REPO:latest"
-          docker push "$REPO:${GITHUB_SHA::7}"
-          docker push "$REPO:latest"
+          REPO="$DOCKERHUB_USERNAME/task-api"
+          for tag in "${GITHUB_SHA::7}" latest; do
+            docker tag "$IMAGE" "$REPO:$tag" && docker push "$REPO:$tag"
+          done
 
   # 6) Deploy to a real Kubernetes cluster (kind) created inside the runner, then verify it
   deploy:

@@ -15,6 +15,8 @@ WORKDIR /srv
 COPY --from=builder /install /usr/local
 COPY app/ ./app/
 USER 10001
+LABEL org.opencontainers.image.source="https://github.com/AwebBarouni/DevopsProject" \
+      org.opencontainers.image.description="Task API - DevOps project"
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)" || exit 1
