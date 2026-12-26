@@ -24,7 +24,7 @@ deliberately small (`app/main.py` is 99 lines) so the focus stays on the DevOps 
 | CI/CD | GitHub Actions | free, integrated with PRs |
 | Tests / lint | pytest (17 tests, 97% coverage), flake8 | catch regressions and style issues |
 | Container | Docker (multi-stage), Docker Compose | same artefact everywhere |
-| Registry | GitHub Container Registry (+ Docker Hub when configured) | `ghcr.io/awebbarouni/task-api:latest` and `:<sha>` |
+| Registry | GitHub Container Registry (+ Docker Hub when configured) | `ghcr.io/awebbarouni/devopsproject:latest` and `:<sha>` |
 | Orchestration | Kubernetes (minikube locally, kind in CI) | probes, self-healing, rolling updates |
 
 **Pipeline:** `test → sast → build → dast → publish → deploy`. Each stage needs the previous one,
