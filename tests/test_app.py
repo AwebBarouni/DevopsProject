@@ -69,6 +69,7 @@ def test_tracing_and_security_headers(client):
     assert res.headers["X-Request-ID"] == "abc123"
     assert len(res.headers["X-Trace-ID"]) == 32 and res.headers["X-Trace-ID"] != "0" * 32
     assert res.headers["X-Content-Type-Options"] == "nosniff"
+    assert res.headers["Cross-Origin-Resource-Policy"] == "same-origin"
 
 
 def test_logs_are_json():

@@ -47,6 +47,7 @@ REQUESTS = Counter("http_requests_total", "Total HTTP requests", ["method", "end
 LATENCY = Histogram("http_request_duration_seconds", "Request latency in seconds", ["method", "endpoint"])
 TASKS = Gauge("tasks_current", "Number of tasks currently stored")
 SECURITY_HEADERS = {"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Cache-Control": "no-store",
+                    "Cross-Origin-Resource-Policy": "same-origin",
                     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'"}
 
 
